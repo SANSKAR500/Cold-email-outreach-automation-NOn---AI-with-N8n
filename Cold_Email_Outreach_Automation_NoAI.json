@@ -1,0 +1,133 @@
+{
+  "name": "Cold Email Outreach Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-448, 224],
+      "id": "411c8d6a-fabd-48dd-8e4b-728af91da5ae",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "documentId": {"__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "YOUR_SHEET_NAME", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"},
+        "sheetName": {"__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Sheet1", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TVHrv656ugJ0c8kTV_EEdUykX8PoD4tsKyUVPzjZgFA/edit#gid=0"},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [-224, 224],
+      "id": "59a99e1c-4839-4d0e-89e2-63748de7147b",
+      "name": "Get row(s) in sheet",
+      "credentials": {"googleSheetsOAuth2Api": {"id": "YOUR_CREDENTIAL_ID", "name": "YOUR_CREDENTIAL_NAME"}}
+    },
+    {
+      "parameters": {"options": {}},
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [0, 224],
+      "id": "7798e2e6-3f7f-4208-8b2c-c3788bffc199",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "26df7b79-6756-42da-9c25-31de864e4412",
+      "name": "Loop Complete"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 3},
+          "conditions": [
+            {"id": "1fa9e2e1-20d5-493b-98ba-e7ce101ea57c", "leftValue": "={{ $json.Email }}", "rightValue": "", "operator": {"type": "string", "operation": "notEmpty"}},
+            {"id": "4cf6407d-4685-425e-9bd6-b9f6e6ed839d", "leftValue": "={{ $json.Email }}", "rightValue": "@", "operator": {"type": "string", "operation": "contains"}},
+            {"id": "fc04f70b-42e5-4b07-a46b-8baf798e764f", "leftValue": "={{ $json.Status }}", "rightValue": "Sent", "operator": {"type": "string", "operation": "notEquals"}}
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [224, 336],
+      "id": "12fc5a46-57c7-49b2-bf76-f55d75f49d87",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const company = $json.Company || \"your team\";\n\nconst templates = [\n`Hi there,\n\nI recently graduated with a B.Tech in Computer Science (2026) and I'm looking to start my career as a Data Analyst. Through the Quantium and Deloitte job simulations, I worked on retail customer segmentation, trial-store evaluation, and a telecom churn-prediction model that hit 80.9% accuracy, using SQL, Python (Pandas, Scikit-learn), Power BI, and Tableau.\n\nI'd love the chance to bring that hands-on analytical experience to ${company}. Would you be open to a quick 15-minute chat about entry-level Data Analyst opportunities on your team?\n\nThanks so much for your time!\n\n[Your Name]\n[Your Phone] | [Your Email]`,\n\n`Hi there,\n\nI'm a recent B.Tech Computer Science graduate (2026) actively looking for an entry-level Data Analyst role. I've built end-to-end analytics projects - including a Netflix content-analytics dashboard in Power BI and a customer churn model in Python/SQL - alongside completing the Quantium and Deloitte data analytics job simulations.\n\nI'm genuinely excited about the possibility of contributing to ${company} as I start my career. Would you be open to a short 15-minute conversation about any entry-level Data Analyst openings?\n\nThank you for considering my note!\n\n[Your Name]\n[Your Phone] | [Your Email]`,\n\n`Hi there,\n\nI recently finished my B.Tech in Computer Science (2026) and I'm looking for my first role in Data Analytics. My background includes SQL, Python, Power BI, and Tableau, applied through projects like customer segmentation for a retail trial and a churn-prediction model, plus the Quantium and Deloitte job simulations.\n\nI'd really appreciate the chance to learn more about opportunities at ${company} and see if my skills could be a good fit for an entry-level analyst role. Would you be open to a brief 15-minute chat?\n\nThanks a lot for your time!\n\n[Your Name]\n[Your Phone] | [Your Email]`\n];\n\nconst chosen = templates[Math.floor(Math.random() * templates.length)];\n\nreturn { ...$json, output: chosen };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 240],
+      "id": "3138f31b-450e-49d6-b45c-019e015df4cf",
+      "name": "Build Email (No AI)"
+    },
+    {
+      "parameters": {"amount": 2},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [736, 240],
+      "id": "15a00bc0-5743-4801-a0a7-48670dd7cafd",
+      "name": "Wait",
+      "webhookId": "82caeec1-3d4c-41cf-9841-526585f67192"
+    },
+    {
+      "parameters": {"operation": "download", "fileId": {"__rl": true, "value": "YOUR_GOOGLE_DRIVE_FILE_ID", "mode": "id", "cachedResultUrl": "https://drive.google.com/file/d/YOUR_GOOGLE_DRIVE_FILE_ID/view"}, "options": {}},
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [848, 240],
+      "id": "ea2ee6bd-1cd7-4ef3-af9c-5876706f4e09",
+      "name": "Download Resume",
+      "credentials": {"googleDriveOAuth2Api": {"id": "YOUR_CREDENTIAL_ID", "name": "YOUR_CREDENTIAL_NAME"}}
+    },
+    {
+      "parameters": {"sendTo": "={{ $('Get row(s) in sheet').item.json.Email }}", "subject": "={{ 'Data Analyst Opportunities at ' + $('Get row(s) in sheet').item.json.Company + '?' }}", "message": "={{ $json.output }}", "options": {"appendAttribution": false, "attachmentsUi": {"attachmentsBinary": [{}]}}},
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [1072, 240],
+      "id": "d276fa50-8905-40aa-be35-7e5d582360e3",
+      "name": "Send a message",
+      "webhookId": "0e488d7d-3b08-48c7-b77d-f36441e97a05",
+      "credentials": {"gmailOAuth2": {"id": "YOUR_CREDENTIAL_ID", "name": "YOUR_CREDENTIAL_NAME"}}
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {"__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "YOUR_SHEET_NAME", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"},
+        "sheetName": {"__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Sheet1", "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TVHrv656ugJ0c8kTV_EEdUykX8PoD4tsKyUVPzjZgFA/edit#gid=0"},
+        "columns": {"mappingMode": "defineBelow", "value": {"Email": "={{ $('Get row(s) in sheet').item.json.Email }}", "Status": "Sent", "Notes": "={{ 'Sent on ' + $now.toISO() }}"}, "matchingColumns": ["Email"], "schema": [{"id": "Company", "displayName": "Company", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": true}, {"id": "Email", "displayName": "Email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false}, {"id": "Status", "displayName": "Status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false}, {"id": "Notes", "displayName": "Notes", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false}, {"id": "row_number", "displayName": "row_number", "required": false, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "readOnly": true, "removed": true}]},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1296, 240],
+      "id": "1d7f2c54-f304-49b9-819b-0608c150caed",
+      "name": "Update row in sheet",
+      "credentials": {"googleSheetsOAuth2Api": {"id": "YOUR_CREDENTIAL_ID", "name": "YOUR_CREDENTIAL_NAME"}}
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {"main": [[{"node": "Get row(s) in sheet", "type": "main", "index": 0}]]},
+    "Get row(s) in sheet": {"main": [[{"node": "Loop Over Items", "type": "main", "index": 0}]]},
+    "Loop Over Items": {"main": [[{"node": "Loop Complete", "type": "main", "index": 0}], [{"node": "If", "type": "main", "index": 0}]]},
+    "If": {"main": [[{"node": "Build Email (No AI)", "type": "main", "index": 0}], [{"node": "Loop Over Items", "type": "main", "index": 0}]]},
+    "Wait": {"main": [[{"node": "Download Resume", "type": "main", "index": 0}]]},
+    "Send a message": {"main": [[{"node": "Update row in sheet", "type": "main", "index": 0}]]},
+    "Update row in sheet": {"main": [[{"node": "Loop Over Items", "type": "main", "index": 0}]]},
+    "Download Resume": {"main": [[{"node": "Send a message", "type": "main", "index": 0}]]},
+    "Build Email (No AI)": {"main": [[{"node": "Wait", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1", "binaryMode": "separate", "availableInMCP": false},
+  "versionId": "2c6d3394-20ae-4a65-95cc-56d6b48ee9f8",
+  "meta": {"templateCredsSetupCompleted": true, "instanceId": "YOUR_N8N_INSTANCE_ID"},
+  "nodeGroups": [],
+  "id": "cowWEQCLPOwflYQp",
+  "tags": []
+}
